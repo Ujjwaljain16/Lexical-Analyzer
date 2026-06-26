@@ -1,0 +1,253 @@
+=== Lexical Analyzer Output ===
+
+Test Case 1:
+Input: id76 + 0x1F / 45
+Output:
+IDENTIFIER(id76)
+OPERATOR(+)
+HEX(0x1F)
+OPERATOR(/)
+INTEGER(45)
+----------------------------------------
+Test Case 2:
+Input: count = 0xAB + 0x100 - 25
+Output:
+IDENTIFIER(count)
+OPERATOR(=)
+HEX(0xAB)
+OPERATOR(+)
+HEX(0x100)
+OPERATOR(-)
+INTEGER(25)
+----------------------------------------
+Test Case 3:
+Input: 0x + 0xG1 + 0x1A
+Output:
+LEXICAL_ERROR(0x)
+OPERATOR(+)
+LEXICAL_ERROR(0xG1)
+OPERATOR(+)
+HEX(0x1A)
+----------------------------------------
+Test Case 4:
+Input: id1 + 0xAB - 45
+Output:
+IDENTIFIER(id1)
+OPERATOR(+)
+HEX(0xAB)
+OPERATOR(-)
+INTEGER(45)
+----------------------------------------
+Test Case 5:
+Input: 0x1A
+Output:
+HEX(0x1A)
+----------------------------------------
+Test Case 6:
+Input: 0xFF
+Output:
+HEX(0xFF)
+----------------------------------------
+Test Case 7:
+Input: 0x100
+Output:
+HEX(0x100)
+----------------------------------------
+Test Case 8:
+Input: 0xABC
+Output:
+HEX(0xABC)
+----------------------------------------
+Test Case 9:
+Input: 0xabcd
+Output:
+HEX(0xabcd)
+----------------------------------------
+Test Case 10:
+Input: 0xBEEF
+Output:
+HEX(0xBEEF)
+----------------------------------------
+Test Case 11:
+Input: 0xa1
+Output:
+HEX(0xa1)
+----------------------------------------
+Test Case 12:
+Input: 0x7f
+Output:
+HEX(0x7f)
+----------------------------------------
+Test Case 13:
+Input: 0x
+Output:
+LEXICAL_ERROR(0x)
+----------------------------------------
+Test Case 14:
+Input: 0xG
+Output:
+LEXICAL_ERROR(0xG)
+----------------------------------------
+Test Case 15:
+Input: 0xG123+45
+Output:
+LEXICAL_ERROR(0xG123)
+OPERATOR(+)
+INTEGER(45)
+----------------------------------------
+Test Case 16:
+Input: 0xZ9
+Output:
+LEXICAL_ERROR(0xZ9)
+----------------------------------------
+Test Case 17:
+Input: 0x;
+Output:
+LEXICAL_ERROR(0x)
+DELIMITER(;)
+----------------------------------------
+Test Case 18:
+Input: 0x_
+Output:
+LEXICAL_ERROR(0x_)
+----------------------------------------
+Test Case 19:
+Input: 0x1G
+Output:
+LEXICAL_ERROR(0x1G)
+----------------------------------------
+Test Case 20:
+Input: abc count _id student1 temp_variable
+Output:
+IDENTIFIER(abc)
+IDENTIFIER(count)
+IDENTIFIER(_id)
+IDENTIFIER(student1)
+IDENTIFIER(temp_variable)
+----------------------------------------
+Test Case 21:
+Input: _
+Output:
+IDENTIFIER(_)
+----------------------------------------
+Test Case 22:
+Input: A
+Output:
+IDENTIFIER(A)
+----------------------------------------
+Test Case 23:
+Input: _valid_identifier_123
+Output:
+IDENTIFIER(_valid_identifier_123)
+----------------------------------------
+Test Case 24:
+Input: 0 15 999 12345
+Output:
+INTEGER(0)
+INTEGER(15)
+INTEGER(999)
+INTEGER(12345)
+----------------------------------------
+Test Case 25:
+Input: + - * / < > <= >= == != % && ||
+Output:
+OPERATOR(+)
+OPERATOR(-)
+OPERATOR(*)
+OPERATOR(/)
+OPERATOR(<)
+OPERATOR(>)
+OPERATOR(<=)
+OPERATOR(>=)
+OPERATOR(==)
+OPERATOR(!=)
+OPERATOR(%)
+OPERATOR(&&)
+OPERATOR(||)
+----------------------------------------
+Test Case 26:
+Input: ( ) { } [ ] , ;
+Output:
+DELIMITER(()
+DELIMITER())
+DELIMITER({)
+DELIMITER(})
+DELIMITER([)
+DELIMITER(])
+DELIMITER(,)
+DELIMITER(;)
+----------------------------------------
+Test Case 27:
+Input: if (a == 0x0) { return 0xFF; }
+Output:
+IDENTIFIER(if)
+DELIMITER(()
+IDENTIFIER(a)
+OPERATOR(==)
+HEX(0x0)
+DELIMITER())
+DELIMITER({)
+IDENTIFIER(return)
+HEX(0xFF)
+DELIMITER(;)
+DELIMITER(})
+----------------------------------------
+Test Case 28:
+Input: x = y % 0x10;
+Output:
+IDENTIFIER(x)
+OPERATOR(=)
+IDENTIFIER(y)
+OPERATOR(%)
+HEX(0x10)
+DELIMITER(;)
+----------------------------------------
+Test Case 29:
+Input: @abc + 123
+Output:
+LEXICAL_ERROR(@)
+IDENTIFIER(abc)
+OPERATOR(+)
+INTEGER(123)
+----------------------------------------
+Test Case 30:
+Input: 123invalid_id_start
+Output:
+LEXICAL_ERROR(123inv)
+IDENTIFIER(alid_id_start)
+----------------------------------------
+Test Case 31:
+Input: val = (0xABC - 0x1Z) * 2;
+Output:
+IDENTIFIER(val)
+OPERATOR(=)
+DELIMITER(()
+HEX(0xABC)
+OPERATOR(-)
+LEXICAL_ERROR(0x1Z)
+DELIMITER())
+OPERATOR(*)
+INTEGER(2)
+DELIMITER(;)
+----------------------------------------
+Test Case 32:
+Input: valid_id_0xAB = 0xAB + 0x123
+Output:
+IDENTIFIER(valid_id_0xAB)
+OPERATOR(=)
+HEX(0xAB)
+OPERATOR(+)
+HEX(0x123)
+----------------------------------------
+Test Case 33:
+Input: 0x+ + 0x- - 0x;
+Output:
+LEXICAL_ERROR(0x)
+OPERATOR(+)
+OPERATOR(+)
+LEXICAL_ERROR(0x)
+OPERATOR(-)
+OPERATOR(-)
+LEXICAL_ERROR(0x)
+DELIMITER(;)
+----------------------------------------

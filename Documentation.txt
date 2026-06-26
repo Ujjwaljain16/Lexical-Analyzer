@@ -1,0 +1,90 @@
+Lexical Analyzer Assignment Documentation
+
+Name: Ujjwal Jain
+Roll No. 2024EB02528
+Course: Formal Languages and applications
+
+Overview
+For this assignment, I built a complete Lexical Analyzer from scratch in C using a Deterministic Finite Automaton (DFA). The lexer successfully scans input strings and identifies various tokens, while also safely recovering from lexical errors. Below is a breakdown of how my submission satisfies the grading criteria.
+
+1. Token Type Definition
+I started by clearly defining all the required token types in my header file (lexer.h) using an enumeration (TokenType). This includes standard tokens like identifiers, integers, operators, and delimiters. To fulfill the specific requirements of this assignment, I added the TOKEN_HEX type to represent hexadecimal numbers. I also included a TOKEN_ERROR type, which allows the lexer to gracefully capture and label malformed inputs instead of just crashing. I used a custom Token struct to bundle the token type along with its extracted string value (lexeme) so that it can be easily passed between functions.
+
+2. DFA and Transition Table Update
+The core of my lexer (in lexer.c) is built strictly on a DFA. I used a switch statement inside a while loop to read character by character and transition between different states (like STATE_START, STATE_IDENTIFIER, STATE_INTEGER, etc.). 
+To handle the new hexadecimal requirement, I updated the transition rules:
+- If the lexer is in the start state and sees a '0', it moves to a special STATE_ZERO.
+- From STATE_ZERO, if it sees an 'x' or 'X', it moves to STATE_HEX_PREFIX.
+- Once in the hex states, it only accepts valid hex digits (0-9, a-f, A-F). 
+I also implemented a longest-match error recovery strategy. If the lexer encounters an invalid sequence (like "0xG1"), it drops into a STATE_ERROR and absorbs the rest of the invalid alphanumeric characters until it hits a space or operator. This ensures the entire bad sequence is grouped into a single error token.
+
+3. Function Modification for TOKEN_HEX
+To correctly process hex values, I created a helper function called isHexDigit() which checks if a character falls within 0-9, a-f, or A-F. I integrated this directly into the DFA's getNextToken() function. The modification ensures that valid hex strings like "0x1F" or "0xabcd" are successfully identified and emitted as TOKEN_HEX. It also carefully handles edge cases, such as an isolated "0x" followed by a space or an operator, by flagging just the "0x" as a lexical error and continuing to scan the next tokens normally.
+
+4. Test Output (Screenshots or Logs)
+I have included an input.txt file containing 30 comprehensive test cases, including the exact required assignment test cases (e.g., "id76 + 0x1F / 45"). When the main program runs, it reads this file and processes every line. The complete execution logs are saved in the provided output.txt file. The logs clearly demonstrate that the lexer correctly identifies operators, identifiers, integers, and hex values, while successfully catching and recovering from intentional malformed inputs.
+
+5. Code Comments and Documentation (1 Point)
+I made sure to write clean, human-readable code. Global variables were avoided to ensure good programming practices. I kept the codebase modular by separating the utility functions (like isWhitespace and isOperator) from the main DFA logic. Every major block of code in lexer.c and main.c is documented with comments explaining the logic behind the state transitions and error recovery choices, making it easy for anyone reviewing the code to follow my thought process.
+
+
+---
+
+6. Extended DFA (Text Representation)
+
+[START]
+ - (0) -> [STATE_ZERO]
+ - (1-9) -> [STATE_INTEGER]
+ - (a-z, A-Z, _) -> [STATE_IDENTIFIER]
+ - (Operator Char) -> [STATE_OPERATOR]
+ - (Delimiter Char) -> [STATE_DELIMITER]
+ - (Other) -> [STATE_ERROR]
+
+[STATE_ZERO]
+ - (x, X) -> [STATE_HEX_PREFIX]
+ - (1-9) -> [STATE_INTEGER]
+ - (Other Letter, _) -> [STATE_ERROR]
+ - (Space, Operator, Delimiter) -> Emit INTEGER (0)
+
+[STATE_HEX_PREFIX]
+ - (0-9, a-f, A-F) -> [STATE_HEX]
+ - (Other Letter, _) -> [STATE_ERROR]
+ - (Space, Operator, Delimiter) -> Emit LEXICAL_ERROR (0x)
+
+[STATE_HEX]
+ - (0-9, a-f, A-F) -> [STATE_HEX]
+ - (Other Letter, _) -> [STATE_ERROR]
+ - (Space, Operator, Delimiter) -> Emit HEX
+
+[STATE_ERROR]
+ - (Alphanumeric, _) -> [STATE_ERROR] (Longest-match error recovery)
+ - (Space, Operator, Delimiter) -> Emit LEXICAL_ERROR
+
+
+7. Updated Transition Table
+
+Current State        | Input Char                   | Next State           | Action / Output
+---------------------------------------------------------------------------------------------------------
+STATE_START          | '0'                          | STATE_ZERO           | Append to lexeme
+STATE_ZERO           | 'x' or 'X'                   | STATE_HEX_PREFIX     | Append to lexeme
+STATE_ZERO           | Space/Op/Delimiter           | Terminal             | Emit INTEGER (0)
+STATE_HEX_PREFIX     | Hex Digit (0-9, A-F, a-f)    | STATE_HEX            | Append to lexeme
+STATE_HEX_PREFIX     | Non-Hex Letter or '_'        | STATE_ERROR          | Append to lexeme
+STATE_HEX_PREFIX     | Space/Op/Delimiter           | Terminal             | Emit LEXICAL_ERROR (0x)
+STATE_HEX            | Hex Digit                    | STATE_HEX            | Append to lexeme
+STATE_HEX            | Non-Hex Letter or '_'        | STATE_ERROR          | Append to lexeme
+STATE_HEX            | Space/Op/Delimiter           | Terminal             | Emit HEX
+STATE_ERROR          | Alphanumeric or '_'          | STATE_ERROR          | Append to lexeme
+STATE_ERROR          | Space/Op/Delimiter           | Terminal             | Emit LEXICAL_ERROR
+
+
+8. State Descriptions
+
+- STATE_START: The initial state. It skips whitespace and branches based on the first character.
+- STATE_IDENTIFIER: Absorbs alphanumeric characters and underscores to form identifiers.
+- STATE_INTEGER: Absorbs decimal digits.
+- STATE_ZERO: Reached specifically when the first digit is '0'. This state acts as a branch to determine if the lexeme is the decimal number 0, the start of a hex number (if followed by 'x'), or an error.
+- STATE_HEX_PREFIX: Reached after '0x'. Strictly expects a hexadecimal digit. If an invalid letter (like 'G') is found, it transitions to STATE_ERROR to capture the invalid hex token (e.g., '0xG1').
+- STATE_HEX: Absorbs valid hexadecimal digits. Emits TOKEN_HEX upon reaching a boundary.
+- STATE_OPERATOR: Handles single and multi-character operators.
+- STATE_ERROR: Absorbs alphanumeric characters until a boundary is found. This implements the longest-match rule, allowing malformed tokens to be grouped into a single LEXICAL_ERROR.
